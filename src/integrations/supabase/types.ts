@@ -14,7 +14,104 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      categories: {
+        Row: {
+          color: string
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      events: {
+        Row: {
+          address: string | null
+          all_day: boolean
+          category_id: string | null
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          id: string
+          location_name: string | null
+          organizer: string | null
+          registration_url: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
+          submitted_by_email: string | null
+          title: string
+          updated_at: string
+          website_url: string | null
+        }
+        Insert: {
+          address?: string | null
+          all_day?: boolean
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location_name?: string | null
+          organizer?: string | null
+          registration_url?: string | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["event_status"]
+          submitted_by_email?: string | null
+          title: string
+          updated_at?: string
+          website_url?: string | null
+        }
+        Update: {
+          address?: string | null
+          all_day?: boolean
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location_name?: string | null
+          organizer?: string | null
+          registration_url?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          submitted_by_email?: string | null
+          title?: string
+          updated_at?: string
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +120,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      event_status: "draft" | "pending" | "published" | "rejected" | "archived"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +247,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      event_status: ["draft", "pending", "published", "rejected", "archived"],
+    },
   },
 } as const
