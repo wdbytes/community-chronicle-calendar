@@ -1,6 +1,8 @@
 - [x] Add shared category filtering and Select All / Clear All controls.
 - [x] Add toolbar date picker, selected-day indication, and agenda navigation.
 - [x] Verify both views and mobile controls without changing stored events.
-- [ ] Add administrator email login, logout, and role-protected access.
-- [ ] Secure administrator roles and disable public account registration.
-- [ ] Verify access controls and document initial administrator provisioning.
+- [x] Add administrator email login, logout, and role-protected access.
+- [x] Secure administrator roles and prohibit public administrator registration.
+- [x] Verify public/unauthenticated access controls and document initial administrator provisioning.
+- [ ] Verify successful administrator login, non-admin denial, and logout: blocked by no managed auth accounts.
+- [ ] Disable general public signup in Cloud Auth settings: blocked by configuration tool requiring an unreadable existing security setting; owner can change Disable sign-up directly.
