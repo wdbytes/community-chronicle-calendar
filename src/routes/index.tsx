@@ -84,7 +84,7 @@ function CalendarPage() {
   );
 
   const go = (next: { month?: string; view?: "month" | "list" }) =>
-    navigate({ search: (prev) => ({ ...prev, ...next }) });
+    navigate({ search: (prev) => ({ ...prev, ...next }), resetScroll: false });
 
   return (
     <div className="min-h-screen bg-background">
