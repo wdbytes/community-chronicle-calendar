@@ -11,6 +11,7 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { AdminAuthContext } from "@/lib/admin-auth-context";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -76,7 +77,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  beforeLoad: () => ({ authUser: null as User | null }),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -144,14 +144,12 @@ function RootComponent() {
     return () => { active = false; subscription.unsubscribe(); };
   }, [router, queryClient]);
 
-  // Auth identity is for the sign-in affordance, never for permission decisions.
-  const matches = router.state.matches;
-  for (const match of matches) match.context.authUser = authUser;
-
   return (
     <QueryClientProvider client={queryClient}>
+      <AdminAuthContext.Provider value={authUser}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      </AdminAuthContext.Provider>
     </QueryClientProvider>
   );
 }

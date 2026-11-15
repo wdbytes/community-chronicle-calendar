@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AdminSignOut } from "@/components/admin/AdminSignOut";
+import { useAdminIdentity } from "@/lib/admin-auth-context";
 
 export const Route = createFileRoute("/admin/login")({
   head: () => ({ meta: [
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/admin/login")({
 });
 
 function AdminLogin() {
-  const { authUser } = Route.useRouteContext();
+  const authUser = useAdminIdentity();
   const navigate = useNavigate();
   const verifyAccess = useServerFn(checkAdminAccess);
   const [email, setEmail] = useState("");

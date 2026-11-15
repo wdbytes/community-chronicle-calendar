@@ -38,3 +38,4 @@ use the editor.
 - Administrator pages live under the client-only authenticated layout; /auth redirects to /admin/login so the managed gate retains its standard sign-in target.
 - Every administrative server operation must use requireAdmin from admin.functions.ts; it verifies the authenticated caller's database role on every request and fails closed.
 - Roles are read-own only and assigned through trusted Cloud management; no public signup, role assignment endpoint, profile table, or metadata-based privileges.
+- One root auth listener refreshes verified identity through a shared React context for login/logout controls; permission checks remain on the server.
