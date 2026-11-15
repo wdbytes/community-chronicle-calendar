@@ -3,20 +3,27 @@ import { eventColor } from "@/lib/calendar-types";
 import { formatDayLong, formatTimeRange, type DayKey } from "@/lib/calendar-dates";
 import { MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useEffect, useRef } from "react";
 
 export function AgendaList({
-  days, today, onSelect,
-}: { days: [DayKey, CalendarEvent[]][]; today: DayKey; onSelect: (e: CalendarEvent) => void }) {
+  days, today, selectedDay, onSelect,
+}: { days: [DayKey, CalendarEvent[]][]; today: DayKey; selectedDay: DayKey | null; onSelect: (e: CalendarEvent) => void }) {
+  const selectedSection = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (selectedDay) selectedSection.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [selectedDay]);
   if (days.length === 0) {
     return <div className="rounded-xl border bg-card p-12 text-center text-muted-foreground">No events scheduled this month.</div>;
   }
   return (
     <div className="space-y-6">
       {days.map(([k, events]) => (
-        <section key={k}>
+        <section key={k} ref={k === selectedDay ? selectedSection : undefined} className="scroll-mt-4" data-selected-day={k === selectedDay || undefined}>
           <h3 className={cn("mb-2 font-display text-lg", k === today ? "text-primary" : "text-foreground")}>
             {formatDayLong(k)}{k === today && <span className="ml-2 font-sans text-xs font-semibold uppercase tracking-wide">Today</span>}
+            {k === selectedDay && <span className="ml-2 font-sans text-xs font-semibold uppercase tracking-wide text-primary">Selected date</span>}
           </h3>
+          {events.length === 0 && <p className="py-4 text-sm text-muted-foreground">No visible events on this date.</p>}
           <ul className="divide-y overflow-hidden rounded-xl border bg-card">
             {events.map((e) => (
               <li key={e.id}>

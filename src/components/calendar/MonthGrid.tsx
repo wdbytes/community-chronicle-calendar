@@ -9,10 +9,11 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MAX_VISIBLE = 3;
 
 export function MonthGrid({
-  month, today, byDay, onSelect,
+   month, today, selectedDay, byDay, onSelect,
 }: {
   month: MonthKey;
   today: DayKey;
+  selectedDay: DayKey | null;
   byDay: Map<DayKey, CalendarEvent[]>;
   onSelect: (e: CalendarEvent) => void;
 }) {
@@ -39,11 +40,14 @@ export function MonthGrid({
           return (
             <div
               key={k}
+               data-selected-day={k === selectedDay || undefined}
+               aria-label={k === selectedDay ? `${k}, selected date` : undefined}
               className={cn(
                 "min-h-20 min-w-0 border-b border-r p-1 sm:min-h-32 sm:p-1.5",
                 (i + 1) % 7 === 0 && "border-r-0",
                 i >= days.length - 7 && "border-b-0",
                 !inMonth && "bg-muted/30",
+                 k === selectedDay && "bg-accent ring-2 ring-inset ring-primary",
               )}
             >
               <div className="mb-1 flex items-center px-1">

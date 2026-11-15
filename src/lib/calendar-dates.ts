@@ -11,6 +11,14 @@ export function parseKey(k: DayKey) {
   return { y, m, d };
 }
 
+/** Validate a day key without converting through the browser's time zone. */
+export function isDayKey(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const { y, m, d } = parseKey(value);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return keyOf(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()) === value;
+}
+
 /** Day key of an instant in the calendar time zone. */
 export function dayKeyInTz(iso: string | Date): DayKey {
   const parts = new Intl.DateTimeFormat("en-CA", {
