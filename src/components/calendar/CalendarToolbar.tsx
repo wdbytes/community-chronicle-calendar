@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { TZDate } from "react-day-picker";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ export function CalendarToolbar({
   onPrev: () => void; onNext: () => void; onToday: () => void; onView: (v: CalendarView) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const dateTrigger = useRef<HTMLButtonElement>(null);
   const { y, m, d } = parseKey(selectedDay ?? `${month}-01`);
   const { y: todayYear, m: todayMonth, d: todayDate } = parseKey(today);
   const pickerDate = new TZDate(y, m - 1, d, 12, CALENDAR_TZ);
@@ -27,11 +28,14 @@ export function CalendarToolbar({
         <Button variant="ghost" size="icon" onClick={onNext} aria-label="Next month"><ChevronRight /></Button>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Button variant="outline" size="icon" aria-label="Choose date" title={selectedDay ? formatDayLong(selectedDay) : "Choose date"}>
+            <Button ref={dateTrigger} variant="outline" size="icon" aria-label="Choose date" title={selectedDay ? formatDayLong(selectedDay) : "Choose date"}>
               <CalendarIcon />
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
+          <PopoverContent className="w-auto p-0" align="start" onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            dateTrigger.current?.focus({ preventScroll: true });
+          }}>
             <Calendar mode="single" timeZone={CALENDAR_TZ} weekStartsOn={1}
               today={new TZDate(todayYear, todayMonth - 1, todayDate, 12, CALENDAR_TZ)}
               defaultMonth={pickerDate} selected={selectedDay ? pickerDate : undefined}
