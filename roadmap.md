@@ -1,3 +1,6 @@
 - [x] Add shared category filtering and Select All / Clear All controls.
 - [x] Add toolbar date picker, selected-day indication, and agenda navigation.
 - [x] Verify both views and mobile controls without changing stored events.
+- [ ] Add administrator email login, logout, and role-protected access.
+- [ ] Secure administrator roles and disable public account registration.
+- [ ] Verify access controls and document initial administrator provisioning.
