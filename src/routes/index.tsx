@@ -10,6 +10,7 @@ import { MonthGrid } from "@/components/calendar/MonthGrid";
 import { AgendaList } from "@/components/calendar/AgendaList";
 import { EventDetailDialog } from "@/components/calendar/EventDetailDialog";
 import { CategoryLegend } from "@/components/calendar/CategoryLegend";
+import { filterEvents } from "@/lib/calendar-filters";
 
 const searchSchema = z.object({
   month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
@@ -57,25 +58,33 @@ function CalendarPage() {
   const { data: categories } = useSuspenseQuery(categoriesQuery);
   const { data: events } = useSuspenseQuery(eventsQuery(month));
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
+  const [disabledCategories, setDisabledCategories] = useState<Set<string>>(() => new Set());
+  const [selectedDay, setSelectedDay] = useState<DayKey | null>(null);
+  const activeDay = selectedDay && monthOf(selectedDay) === month ? selectedDay : null;
+  const visibleEvents = useMemo(() => filterEvents(events, disabledCategories), [events, disabledCategories]);
 
   const byDay = useMemo(() => {
     const map = new Map<DayKey, CalendarEvent[]>();
-    for (const e of events) for (const k of eventDays(e.starts_at, e.ends_at)) {
+    for (const e of visibleEvents) for (const k of eventDays(e.starts_at, e.ends_at)) {
       const list = map.get(k) ?? [];
       list.push(e);
       map.set(k, list);
     }
     for (const list of map.values()) list.sort((a, b) => Number(b.all_day) - Number(a.all_day) || a.starts_at.localeCompare(b.starts_at));
     return map;
-  }, [events]);
+  }, [visibleEvents]);
 
   const agendaDays = useMemo(
-    () => [...byDay.entries()].filter(([k]) => monthOf(k) === month).sort(([a], [b]) => a.localeCompare(b)),
-    [byDay, month],
+    () => {
+      const days = new Map(byDay);
+      if (activeDay && !days.has(activeDay)) days.set(activeDay, []);
+      return [...days.entries()].filter(([k]) => monthOf(k) === month).sort(([a], [b]) => a.localeCompare(b));
+    },
+    [byDay, month, activeDay],
   );
 
   const go = (next: { month?: string; view?: "month" | "list" }) =>
-    navigate({ search: (prev) => ({ ...prev, ...next }) });
+    navigate({ search: (prev) => ({ ...prev, ...next }), resetScroll: false });
 
   return (
     <div className="min-h-screen bg-background">
@@ -91,16 +100,26 @@ function CalendarPage() {
         <CalendarToolbar
           month={month}
           view={view}
+           today={today}
+           selectedDay={activeDay}
+           onDate={(day) => { setSelectedDay(day); go({ month: monthOf(day) }); }}
           onPrev={() => go({ month: shiftMonth(month, -1) })}
           onNext={() => go({ month: shiftMonth(month, 1) })}
           onToday={() => go({ month: monthOf(today) })}
           onView={(v) => go({ view: v })}
         />
-        <CategoryLegend categories={categories} />
+        <CategoryLegend categories={categories} disabled={disabledCategories}
+          onToggle={(id, enabled) => setDisabledCategories((prev) => {
+            const next = new Set(prev);
+            if (enabled) next.delete(id); else next.add(id);
+            return next;
+          })}
+          onSelectAll={() => setDisabledCategories(new Set())}
+          onClearAll={() => setDisabledCategories(new Set(categories.map((c) => c.id)))} />
         {view === "month" ? (
-          <MonthGrid month={month} today={today} byDay={byDay} onSelect={setSelected} />
+          <MonthGrid month={month} today={today} selectedDay={activeDay} byDay={byDay} onSelect={setSelected} />
         ) : (
-          <AgendaList days={agendaDays} today={today} onSelect={setSelected} />
+          <AgendaList days={agendaDays} today={today} selectedDay={activeDay} onSelect={setSelected} />
         )}
       </main>
       <EventDetailDialog event={selected} onClose={() => setSelected(null)} />

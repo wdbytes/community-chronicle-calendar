@@ -1,0 +1,3 @@
+- [x] Add shared category filtering and Select All / Clear All controls.
+- [x] Add toolbar date picker, selected-day indication, and agenda navigation.
+- [x] Verify both views and mobile controls without changing stored events.

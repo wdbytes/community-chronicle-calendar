@@ -33,3 +33,5 @@ use the editor.
 - Calendar date math uses one fixed community time zone (`CALENDAR_TZ` in src/lib/calendar-dates.ts) so SSR and browser render the same days.
 - Public reads go through server functions with the publishable client; RLS exposes only `status = 'published'` events. Future admin writes should use authenticated server functions plus a `user_roles` table.
 - Event colors come from their category; events never store their own color.
+- Category visibility is filtered once before building the shared day map so Month and Agenda always agree without changing stored events.
+- Date-picker selections use community-zone day keys and the existing month navigation; Agenda includes an empty selected-day section so any chosen date can be reached.
