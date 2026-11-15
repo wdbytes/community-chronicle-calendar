@@ -19,7 +19,7 @@ const searchSchema = z.object({
 const categoriesQuery = queryOptions({ queryKey: ["categories"], queryFn: () => listCategories(), staleTime: 300_000 });
 const eventsQuery = (month: string) => {
   const grid = monthGrid(month);
-  const range = isoRange(grid[0], grid[grid.length - 1]);
+  const range = isoRange(grid[0]!, grid[grid.length - 1]!);
   return queryOptions({ queryKey: ["events", month], queryFn: () => listEvents({ data: range }), staleTime: 60_000 });
 };
 
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/")({
     ],
   }),
   component: CalendarPage,
-  errorComponent: ({ error }) => <div role="alert" className="p-8 text-destructive">{error.message}</div>,
+  errorComponent: ({ error }) => <div role="alert" className="p-8 text-destructive">{error instanceof Error ? error.message : String(error)}</div>,
   notFoundComponent: () => <div className="p-8">Not found.</div>,
 });
 

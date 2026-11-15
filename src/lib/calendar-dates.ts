@@ -7,7 +7,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export const keyOf = (y: number, m: number, d: number): DayKey => `${y}-${pad(m)}-${pad(d)}`;
 
 export function parseKey(k: DayKey) {
-  const [y, m, d] = k.split("-").map(Number);
+  const [y = 1970, m = 1, d = 1] = k.split("-").map(Number);
   return { y, m, d };
 }
 
@@ -35,7 +35,7 @@ export type MonthKey = string; // YYYY-MM
 export const monthOf = (k: DayKey): MonthKey => k.slice(0, 7);
 
 export function shiftMonth(mk: MonthKey, n: number): MonthKey {
-  const [y, m] = mk.split("-").map(Number);
+  const [y = 1970, m = 1] = mk.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1 + n, 1));
   return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}`;
 }
@@ -65,7 +65,7 @@ export function isoRange(fromKey: DayKey, toKeyExclusive: DayKey) {
 }
 
 export function monthLabel(mk: MonthKey) {
-  const [y, m] = mk.split("-").map(Number);
+  const [y = 1970, m = 1] = mk.split("-").map(Number);
   return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
     .format(new Date(Date.UTC(y, m - 1, 1)));
 }
