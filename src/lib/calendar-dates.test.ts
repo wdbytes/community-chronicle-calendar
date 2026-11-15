@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { monthGrid, eventDays, shiftMonth } from "./calendar-dates";
 
 describe("calendar dates", () => {
-  it("November 2026 grid starts Monday Oct 26 and ends Sunday Nov 29", () => {
+  it("November 2026 grid starts Monday Oct 26 and ends Sunday Dec 6", () => {
     const g = monthGrid("2026-11");
     expect(g[0]).toBe("2026-10-26");
-    expect(g.at(-1)).toBe("2026-11-29");
-    expect(g.length).toBe(35);
+    expect(g.at(-1)).toBe("2026-12-06");
+    expect(g.length).toBe(42);
   });
   it("shifts across years", () => {
     expect(shiftMonth("2026-12", 1)).toBe("2027-01");
