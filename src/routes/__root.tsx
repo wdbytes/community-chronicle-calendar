@@ -8,7 +8,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -74,6 +76,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: () => ({ authUser: null as User | null }),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -121,6 +124,29 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const [authUser, setAuthUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function refreshIdentity() {
+      const { data, error } = await supabase.auth.getUser();
+      if (active) setAuthUser(error ? null : data.user);
+    }
+    void refreshIdentity();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_OUT") setAuthUser(null);
+      else void refreshIdentity();
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, [router, queryClient]);
+
+  // Auth identity is for the sign-in affordance, never for permission decisions.
+  const matches = router.state.matches;
+  for (const match of matches) match.context.authUser = authUser;
 
   return (
     <QueryClientProvider client={queryClient}>

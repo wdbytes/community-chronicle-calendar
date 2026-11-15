@@ -35,3 +35,6 @@ use the editor.
 - Event colors come from their category; events never store their own color.
 - Category visibility is filtered once before building the shared day map so Month and Agenda always agree without changing stored events.
 - Date-picker selections use community-zone day keys and the existing month navigation; Agenda includes an empty selected-day section so any chosen date can be reached.
+- Administrator pages live under the client-only authenticated layout; /auth redirects to /admin/login so the managed gate retains its standard sign-in target.
+- Every administrative server operation must use requireAdmin from admin.functions.ts; it verifies the authenticated caller's database role on every request and fails closed.
+- Roles are read-own only and assigned through trusted Cloud management; no public signup, role assignment endpoint, profile table, or metadata-based privileges.
