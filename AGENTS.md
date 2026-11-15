@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Calendar date math uses one fixed community time zone (`CALENDAR_TZ` in src/lib/calendar-dates.ts) so SSR and browser render the same days.
+- Public reads go through server functions with the publishable client; RLS exposes only `status = 'published'` events. Future admin writes should use authenticated server functions plus a `user_roles` table.
+- Event colors come from their category; events never store their own color.
