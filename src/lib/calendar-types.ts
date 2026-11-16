@@ -23,3 +23,10 @@ export type CalendarEvent = {
 
 export const FALLBACK_COLOR = "#64748b";
 export const eventColor = (e: CalendarEvent) => e.category?.color ?? FALLBACK_COLOR;
+
+export type EventStatus = "draft" | "pending" | "published" | "rejected" | "archived";
+
+export type AdminEvent = CalendarEvent & {
+  status: EventStatus;
+  category_id: string | null;
+};
