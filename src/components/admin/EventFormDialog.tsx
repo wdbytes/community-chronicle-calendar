@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
-import type { AdminEvent, Category, EventStatus } from "@/lib/calendar-types";
+import type { AdminEvent, Category } from "@/lib/calendar-types";
 import type { AdminEventInput } from "@/lib/admin-events.functions";
 import { STATUS_OPTIONS, isoToDateInput, isoToLocalInput, localInputToIso } from "@/lib/admin-event-form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -159,7 +159,7 @@ export function EventFormDialog({ open, onOpenChange, event, categories, busy, e
             </div>
             <div className="space-y-2">
               <Label htmlFor="ef-status">Status</Label>
-              <Select value={form.status} onValueChange={(v) => set("status", v as EventStatus)} disabled={busy}>
+              <Select value={form.status} onValueChange={(v) => set("status", v as FormState["status"])} disabled={busy}>
                 <SelectTrigger id="ef-status"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {STATUS_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
