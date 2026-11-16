@@ -42,7 +42,7 @@ function tzOffsetMs(date: Date): number {
 
 /** "YYYY-MM-DDTHH:mm" wall time in the community zone -> UTC ISO instant. */
 export function localInputToIso(value: string): string {
-  const [datePart, timePart = "00:00"] = value.split("T");
+  const [datePart = "", timePart = "00:00"] = value.split("T");
   const [y = 1970, m = 1, d = 1] = datePart.split("-").map(Number);
   const [hh = 0, mm = 0] = timePart.split(":").map(Number);
   const guess = Date.UTC(y, m - 1, d, hh, mm);

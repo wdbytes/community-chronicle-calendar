@@ -33,7 +33,7 @@ type FormState = {
   website_url: string;
   registration_url: string;
   category_id: string; // "" => none
-  status: EventStatus;
+  status: "published" | "pending" | "rejected";
 };
 
 function blankState(): FormState {
