@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CalendarDays, Plus, ShieldX } from "lucide-react";
 import { checkAdminAccess, getAdminIdentity } from "@/lib/admin.functions";
 import {
-  createAdminEvent, deleteAdminEvent, listAdminEvents, updateAdminEvent,
+  createAdminEvent, deleteAdminEvent, listAdminEvents, updateAdminEvent, moderateAdminEvent,
   type AdminEventInput,
 } from "@/lib/admin-events.functions";
 import { listCategories } from "@/lib/calendar.functions";
@@ -14,6 +14,7 @@ import { AdminSignOut } from "@/components/admin/AdminSignOut";
 import { AdminEventsTable } from "@/components/admin/AdminEventsTable";
 import { EventFormDialog } from "@/components/admin/EventFormDialog";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 const adminEventsQuery = queryOptions({ queryKey: ["admin-events"], queryFn: () => listAdminEvents() });
 const categoriesQuery = queryOptions({ queryKey: ["categories"], queryFn: () => listCategories() });
@@ -66,13 +67,17 @@ function AdminDashboard() {
   const createFn = useServerFn(createAdminEvent);
   const updateFn = useServerFn(updateAdminEvent);
   const deleteFn = useServerFn(deleteAdminEvent);
+  const moderateFn = useServerFn(moderateAdminEvent);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AdminEvent | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin-events"] });
+  const invalidate = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["admin-events"] }),
+    queryClient.invalidateQueries({ queryKey: ["events"] }),
+  ]);
 
   const saveMutation = useMutation({
     mutationFn: async ({ input, id }: { input: AdminEventInput; id: string | null }) => {
@@ -94,7 +99,12 @@ function AdminDashboard() {
     onError: (e) => setActionError(e instanceof Error ? e.message : "Unable to delete the event."),
   });
 
-  const busy = saveMutation.isPending || deleteMutation.isPending;
+  const moderateMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: "published" | "rejected" }) => moderateFn({ data: { id, status } }),
+    onSuccess: () => { setActionError(null); void invalidate(); },
+    onError: () => setActionError("Unable to review this event. Refresh and try again."),
+  });
+  const busy = saveMutation.isPending || deleteMutation.isPending || moderateMutation.isPending;
 
   return <main className="mx-auto min-h-screen max-w-6xl px-6 py-10">
     <div className="flex flex-wrap items-start justify-between gap-4">
@@ -110,7 +120,7 @@ function AdminDashboard() {
     </div>
 
     <div className="mt-8 flex items-center justify-between gap-4">
-      <h2 className="text-lg font-semibold">Events</h2>
+      <div className="flex flex-wrap items-center gap-3"><h2 className="text-lg font-semibold">Events</h2><Badge variant="secondary" aria-live="polite">Pending Review: {events.filter((e) => e.status === "pending").length}</Badge></div>
       <Button onClick={() => { setEditing(null); setFormError(null); setDialogOpen(true); }}>
         <Plus />New event
       </Button>
@@ -125,6 +135,7 @@ function AdminDashboard() {
         busy={busy}
         onEdit={(e) => { setEditing(e); setFormError(null); setDialogOpen(true); }}
         onDelete={(id) => deleteMutation.mutate(id)}
+        onModerate={(id, status) => moderateMutation.mutate({ id, status })}
       />
     </div>
 

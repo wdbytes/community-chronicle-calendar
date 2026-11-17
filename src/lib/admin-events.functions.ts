@@ -26,9 +26,11 @@ export type AdminEventInput = z.infer<typeof eventInput>;
 export const listAdminEvents = createServerFn({ method: "GET" })
   .middleware([requireAdmin])
   .handler(async ({ context }): Promise<AdminEvent[]> => {
-    const { data, error } = await context.supabase
+    // Contact columns are denied to API users. Verified admins read them here only.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from("events")
-      .select(EVENT_SELECT)
+      .select(`${EVENT_SELECT}, submitted_by_name, submitted_by_email, submitted_by_organization`)
       .order("starts_at", { ascending: false });
     if (error) throw new Error(error.message);
     return (data ?? []) as unknown as AdminEvent[];
@@ -68,4 +70,15 @@ export const deleteAdminEvent = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("events").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true as const };
+  });
+
+export const moderateAdminEvent = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
+  .inputValidator((input) => z.object({ id: z.string().uuid(), status: z.enum(["published", "rejected"]) }).strict().parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase.from("events")
+      .update({ status: data.status }).eq("id", data.id).eq("status", "pending")
+      .select("id, status").maybeSingle();
+    if (error || !row) throw new Error("This event could not be reviewed. Refresh and try again.");
+    return row;
   });

@@ -39,3 +39,6 @@ use the editor.
 - Every administrative server operation must use requireAdmin from admin.functions.ts; it verifies the authenticated caller's database role on every request and fails closed.
 - Roles are read-own only and assigned through trusted Cloud management; no public signup, role assignment endpoint, profile table, or metadata-based privileges.
 - One root auth listener refreshes verified identity through a shared React context for login/logout controls; permission checks remain on the server.
+- Public intake uses a strict shared schema and honeypot, then a narrowly scoped privileged insert with forced pending status; anonymous database writes remain forbidden.
+- Submitter columns have no anonymous or authenticated SELECT grants; only the requireAdmin-protected list uses privileged reads so direct public queries cannot disclose contacts of published events.
+- Quick moderation updates only existing pending rows and invalidates both administrative and public event caches to prevent duplicate publication and stale views.

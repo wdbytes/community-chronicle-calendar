@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pencil, Search, Trash2 } from "lucide-react";
+import { Check, X, Pencil, Search, Trash2 } from "lucide-react";
 import type { AdminEvent, Category, EventStatus } from "@/lib/calendar-types";
 import { dayKeyInTz, formatDayLong, formatTimeRange } from "@/lib/calendar-dates";
 import { STATUS_OPTIONS, statusLabel } from "@/lib/admin-event-form";
@@ -19,6 +19,7 @@ type Props = {
   busy: boolean;
   onEdit: (event: AdminEvent) => void;
   onDelete: (id: string) => void;
+  onModerate: (id: string, status: "published" | "rejected") => void;
 };
 
 function statusVariant(s: EventStatus): "default" | "secondary" | "destructive" | "outline" {
@@ -28,7 +29,7 @@ function statusVariant(s: EventStatus): "default" | "secondary" | "destructive" 
   return "outline";
 }
 
-export function AdminEventsTable({ events, categories, busy, onEdit, onDelete }: Props) {
+export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, onModerate }: Props) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -83,6 +84,7 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete }:
               <TableHead>Date & time</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Location</TableHead>
+              <TableHead>Submitter</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -90,7 +92,7 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete }:
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                   {events.length === 0 ? "No events yet. Create the first one." : "No events match these filters."}
                 </TableCell>
               </TableRow>
@@ -115,11 +117,20 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete }:
                 <TableCell className="max-w-40">
                   <span className="block truncate">{e.location_name ?? <span className="text-muted-foreground">—</span>}</span>
                 </TableCell>
+                <TableCell className="min-w-40 max-w-60">
+                  <span className="block break-words">{e.submitted_by_name ?? "—"}</span>
+                  {e.submitted_by_email && <span className="block break-all text-xs text-muted-foreground">{e.submitted_by_email}</span>}
+                  {e.submitted_by_organization && <span className="block break-words text-xs text-muted-foreground">{e.submitted_by_organization}</span>}
+                </TableCell>
                 <TableCell>
                   <Badge variant={statusVariant(e.status)}>{statusLabel(e.status)}</Badge>
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
+                    {e.status === "pending" && <>
+                      <Button variant="outline" size="icon" title="Approve event" aria-label={`Approve ${e.title}`} onClick={() => onModerate(e.id, "published")} disabled={busy}><Check className="size-4 text-primary" /></Button>
+                      <Button variant="outline" size="icon" title="Reject event" aria-label={`Reject ${e.title}`} onClick={() => onModerate(e.id, "rejected")} disabled={busy}><X className="size-4 text-destructive" /></Button>
+                    </>}
                     <Button variant="ghost" size="icon" aria-label={`Edit ${e.title}`} onClick={() => onEdit(e)} disabled={busy}>
                       <Pencil className="size-4" />
                     </Button>

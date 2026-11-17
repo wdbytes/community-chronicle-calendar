@@ -1,4 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { z } from "zod";
@@ -89,11 +91,12 @@ function CalendarPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl items-end justify-between gap-4 px-4 py-6 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 py-6 sm:px-6">
           <div className="min-w-0">
             <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Community Calendar</p>
             <h1 className="mt-1 font-display text-3xl text-foreground sm:text-4xl">What's happening around town</h1>
           </div>
+          <Button asChild><Link to="/submit"><Plus />Submit an Event</Link></Button>
         </div>
       </header>
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
