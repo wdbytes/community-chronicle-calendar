@@ -4,7 +4,9 @@
 - [x] Add administrator email login, logout, and role-protected access.
 - [x] Secure administrator roles and prohibit public administrator registration.
 - [x] Verify public/unauthenticated access controls and document initial administrator provisioning.
-- [ ] Build admin dashboard at /admin: list all events, create/edit/delete, set status, filter/search.
+- [x] Build admin dashboard at /admin: list all events, create/edit/delete, set status, filter/search.
+- [ ] Add public submission form with private submitter name/email/organization and pending-only storage.
+- [ ] Add pending count and quick approval/rejection; verify submission-to-publication and mobile layout.
 - [ ] Verify admin dashboard end-to-end: blocked by no managed auth accounts (same blocker as login verification).
 - [ ] Verify successful administrator login, non-admin denial, and logout: blocked by no managed auth accounts.
 - [ ] Disable general public signup in Cloud Auth settings: blocked by configuration tool requiring an unreadable existing security setting; owner can change Disable sign-up directly.
