@@ -62,6 +62,8 @@ export type Database = {
           starts_at: string
           status: Database["public"]["Enums"]["event_status"]
           submitted_by_email: string | null
+          submitted_by_name: string | null
+          submitted_by_organization: string | null
           title: string
           updated_at: string
           website_url: string | null
@@ -80,6 +82,8 @@ export type Database = {
           starts_at: string
           status?: Database["public"]["Enums"]["event_status"]
           submitted_by_email?: string | null
+          submitted_by_name?: string | null
+          submitted_by_organization?: string | null
           title: string
           updated_at?: string
           website_url?: string | null
@@ -98,6 +102,8 @@ export type Database = {
           starts_at?: string
           status?: Database["public"]["Enums"]["event_status"]
           submitted_by_email?: string | null
+          submitted_by_name?: string | null
+          submitted_by_organization?: string | null
           title?: string
           updated_at?: string
           website_url?: string | null

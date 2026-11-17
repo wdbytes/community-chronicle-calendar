@@ -29,4 +29,7 @@ export type EventStatus = "draft" | "pending" | "published" | "rejected" | "arch
 export type AdminEvent = CalendarEvent & {
   status: EventStatus;
   category_id: string | null;
+  submitted_by_name?: string | null;
+  submitted_by_email?: string | null;
+  submitted_by_organization?: string | null;
 };
