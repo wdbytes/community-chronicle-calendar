@@ -1,8 +1,8 @@
 import { z } from "zod";
+import { flexibleUrl } from "./url-normalize";
 
 const optionalText = (max: number) => z.string().trim().max(max).nullable();
-const optionalUrl = z.string().trim().max(500).url("Enter a valid website URL.")
-  .refine((url) => /^https?:\/\//i.test(url), "Use an http or https URL.").nullable();
+const optionalUrl = flexibleUrl;
 
 export const publicSubmissionSchema = z.object({
   title: z.string().trim().min(1, "Event title is required.").max(200),

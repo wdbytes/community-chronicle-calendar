@@ -16,7 +16,7 @@ import { filterEvents } from "@/lib/calendar-filters";
 
 const searchSchema = z.object({
   month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
-  view: z.enum(["month", "list"]).optional(),
+  view: z.enum(["month", "list", "both"]).optional(),
 });
 
 const categoriesQuery = queryOptions({ queryKey: ["categories"], queryFn: () => listCategories(), staleTime: 300_000 });
@@ -85,7 +85,7 @@ function CalendarPage() {
     [byDay, month, activeDay],
   );
 
-  const go = (next: { month?: string; view?: "month" | "list" }) =>
+  const go = (next: { month?: string; view?: "month" | "list" | "both" }) =>
     navigate({ search: (prev) => ({ ...prev, ...next }), resetScroll: false });
 
   return (
@@ -119,11 +119,8 @@ function CalendarPage() {
           })}
           onSelectAll={() => setDisabledCategories(new Set())}
           onClearAll={() => setDisabledCategories(new Set(categories.map((c) => c.id)))} />
-        {view === "month" ? (
-          <MonthGrid month={month} today={today} selectedDay={activeDay} byDay={byDay} onSelect={setSelected} />
-        ) : (
-          <AgendaList days={agendaDays} today={today} selectedDay={activeDay} onSelect={setSelected} />
-        )}
+        {view !== "list" && <MonthGrid month={month} today={today} selectedDay={activeDay} byDay={byDay} onSelect={setSelected} />}
+        {view !== "month" && <AgendaList days={agendaDays} today={today} selectedDay={activeDay} onSelect={setSelected} />}
       </main>
       <EventDetailDialog event={selected} onClose={() => setSelected(null)} />
     </div>

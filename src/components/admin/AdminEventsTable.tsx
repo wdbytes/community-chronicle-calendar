@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, X, Pencil, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, X, Pencil, Search, Trash2 } from "lucide-react";
 import type { AdminEvent, Category, EventStatus } from "@/lib/calendar-types";
 import { dayKeyInTz, formatDayLong, formatTimeRange } from "@/lib/calendar-dates";
 import { STATUS_OPTIONS, statusLabel } from "@/lib/admin-event-form";
@@ -22,6 +22,16 @@ type Props = {
   onModerate: (id: string, status: "published" | "rejected") => void;
 };
 
+type SortKey = "title" | "starts_at" | "category" | "location" | "submitter" | "status";
+const sortValue = (e: AdminEvent, k: SortKey): string => {
+  if (k === "title") return e.title;
+  if (k === "starts_at") return e.starts_at;
+  if (k === "category") return e.category?.name ?? "";
+  if (k === "location") return e.location_name ?? "";
+  if (k === "submitter") return e.submitted_by_name ?? "";
+  return statusLabel(e.status);
+};
+
 function statusVariant(s: EventStatus): "default" | "secondary" | "destructive" | "outline" {
   if (s === "published") return "default";
   if (s === "pending") return "secondary";
@@ -33,6 +43,23 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, o
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [sortKey, setSortKey] = useState<SortKey>("starts_at");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const toggleSort = (k: SortKey) => {
+    if (k === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(k); setSortDir("asc"); }
+  };
+  const header = (k: SortKey, label: string) => {
+    const active = k === sortKey;
+    const Icon = !active ? ArrowUpDown : sortDir === "asc" ? ArrowUp : ArrowDown;
+    return (
+      <TableHead aria-sort={active ? (sortDir === "asc" ? "ascending" : "descending") : "none"}>
+        <button type="button" onClick={() => toggleSort(k)} className="-ml-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {label}<Icon className={`size-3.5 ${active ? "" : "opacity-50"}`} />
+        </button>
+      </TableHead>
+    );
+  };
   const [pendingDelete, setPendingDelete] = useState<AdminEvent | null>(null);
 
   const filtered = useMemo(() => {
@@ -43,8 +70,13 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, o
       if (categoryFilter === "none" && e.category_id !== null) return false;
       if (categoryFilter !== "all" && categoryFilter !== "none" && e.category_id !== categoryFilter) return false;
       return true;
+    }).sort((a, b) => {
+      const va = sortValue(a, sortKey), vb = sortValue(b, sortKey);
+      if ((va === "") !== (vb === "")) return va === "" ? 1 : -1;
+      const c = va.localeCompare(vb, undefined, { sensitivity: "base", numeric: true }) || a.starts_at.localeCompare(b.starts_at);
+      return sortDir === "asc" ? c : -c;
     });
-  }, [events, search, statusFilter, categoryFilter]);
+  }, [events, search, statusFilter, categoryFilter, sortKey, sortDir]);
 
   return (
     <div className="space-y-4">
@@ -80,12 +112,12 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, o
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Event</TableHead>
-              <TableHead>Date & time</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Submitter</TableHead>
-              <TableHead>Status</TableHead>
+              {header("title", "Event")}
+              {header("starts_at", "Date & time")}
+              {header("category", "Category")}
+              {header("location", "Location")}
+              {header("submitter", "Submitter")}
+              {header("status", "Status")}
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>

@@ -11,6 +11,7 @@ import {
 import { listCategories } from "@/lib/calendar.functions";
 import type { AdminEvent } from "@/lib/calendar-types";
 import { AdminSignOut } from "@/components/admin/AdminSignOut";
+import { ChangePasswordDialog } from "@/components/admin/ChangePasswordDialog";
 import { AdminEventsTable } from "@/components/admin/AdminEventsTable";
 import { EventFormDialog } from "@/components/admin/EventFormDialog";
 import { Button } from "@/components/ui/button";
@@ -115,6 +116,7 @@ function AdminDashboard() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="ghost" asChild><Link to="/"><CalendarDays />Public calendar</Link></Button>
+        <ChangePasswordDialog />
         <AdminSignOut />
       </div>
     </div>

@@ -76,8 +76,8 @@ export function EventSubmissionForm({ categories }: { categories: Category[] }) 
       </div>
       <div className="space-y-2"><Label htmlFor="sub-description">Description</Label><Textarea id="sub-description" name="description" required rows={5} maxLength={5000} /></div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <div className="space-y-2"><Label htmlFor="sub-website">Website URL (optional)</Label><Input id="sub-website" name="website_url" type="url" placeholder="https://…" maxLength={500} /></div>
-        <div className="space-y-2"><Label htmlFor="sub-registration">Registration URL (optional)</Label><Input id="sub-registration" name="registration_url" type="url" placeholder="https://…" maxLength={500} /></div>
+        <div className="space-y-2"><Label htmlFor="sub-website">Website URL (optional)</Label><Input id="sub-website" name="website_url" type="text" inputMode="url" autoComplete="url" placeholder="example.com" maxLength={500} /></div>
+        <div className="space-y-2"><Label htmlFor="sub-registration">Registration URL (optional)</Label><Input id="sub-registration" name="registration_url" type="text" inputMode="url" autoComplete="url" placeholder="example.com" maxLength={500} /></div>
       </div>
     </fieldset>
     <fieldset disabled={busy} className="space-y-5 border-t border-border pt-5">

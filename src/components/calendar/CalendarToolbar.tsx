@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CALENDAR_TZ, dayKeyInTz, formatDayLong, monthLabel, parseKey, type DayKey, type MonthKey } from "@/lib/calendar-dates";
 
-export type CalendarView = "month" | "list";
+export type CalendarView = "month" | "list" | "both";
 
 export function CalendarToolbar({
   month, view, selectedDay, today, onDate, onPrev, onNext, onToday, onView,
@@ -50,6 +50,7 @@ export function CalendarToolbar({
       <ToggleGroup type="single" variant="outline" size="sm" value={view} onValueChange={(v) => v && onView(v as CalendarView)}>
         <ToggleGroupItem value="month" className="px-4">Month</ToggleGroupItem>
         <ToggleGroupItem value="list" className="px-4">List</ToggleGroupItem>
+        <ToggleGroupItem value="both" className="px-4">Month + List</ToggleGroupItem>
       </ToggleGroup>
     </div>
   );

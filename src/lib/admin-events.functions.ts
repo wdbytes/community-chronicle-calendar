@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { flexibleUrl } from "./url-normalize";
 import { requireAdmin } from "./admin.functions";
 import type { AdminEvent } from "./calendar-types";
 
@@ -15,8 +16,8 @@ const eventInput = z.object({
   location_name: z.string().trim().max(200).nullable(),
   address: z.string().trim().max(300).nullable(),
   organizer: z.string().trim().max(200).nullable(),
-  website_url: z.string().trim().max(500).nullable(),
-  registration_url: z.string().trim().max(500).nullable(),
+  website_url: flexibleUrl,
+  registration_url: flexibleUrl,
   category_id: z.string().uuid().nullable(),
   status: z.enum(["published", "pending", "rejected"]),
 });

@@ -192,11 +192,11 @@ export function EventFormDialog({ open, onOpenChange, event, categories, busy, e
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="ef-website">Website URL</Label>
-              <Input id="ef-website" type="url" maxLength={500} placeholder="https://…" value={form.website_url} onChange={(e) => set("website_url", e.target.value)} disabled={busy} />
+              <Input id="ef-website" type="text" inputMode="url" maxLength={500} placeholder="example.com" value={form.website_url} onChange={(e) => set("website_url", e.target.value)} disabled={busy} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="ef-registration">Registration URL</Label>
-              <Input id="ef-registration" type="url" maxLength={500} placeholder="https://…" value={form.registration_url} onChange={(e) => set("registration_url", e.target.value)} disabled={busy} />
+              <Input id="ef-registration" type="text" inputMode="url" maxLength={500} placeholder="example.com" value={form.registration_url} onChange={(e) => set("registration_url", e.target.value)} disabled={busy} />
             </div>
           </div>
 
