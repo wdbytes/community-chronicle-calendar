@@ -108,7 +108,37 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, o
         </Select>
       </div>
 
-      <div className="overflow-x-auto rounded-md border border-border">
+      <ul className="space-y-3 md:hidden" aria-label="Events">
+        {filtered.length === 0 ? <li className="rounded-md border border-border py-10 text-center text-sm text-muted-foreground">{events.length === 0 ? "No events yet. Create the first one." : "No events match these filters."}</li>
+        : filtered.map((e) => (
+          <li key={e.id} className="space-y-2 rounded-md border border-border bg-card p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0"><p className="break-words font-medium">{e.title}</p>{e.organizer && <p className="break-words text-xs text-muted-foreground">{e.organizer}</p>}</div>
+              <Badge className="shrink-0" variant={statusVariant(e.status)}>{statusLabel(e.status)}</Badge>
+            </div>
+            <p className="text-sm">{formatDayLong(dayKeyInTz(e.starts_at))} <span className="text-muted-foreground">· {formatTimeRange(e.starts_at, e.ends_at, e.all_day)}</span></p>
+            {(e.category || e.location_name) && <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              {e.category && <span className="flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-full" style={{ backgroundColor: e.category.color }} />{e.category.name}</span>}
+              {e.location_name && <span className="break-words">{e.location_name}</span>}
+            </p>}
+            {(e.submitted_by_name || e.submitted_by_email) && <div className="text-xs text-muted-foreground">
+              <span className="break-words">{e.submitted_by_name}</span>{e.submitted_by_email && <span className="block break-all">{e.submitted_by_email}</span>}
+              {e.submitted_by_organization && <span className="block break-words">{e.submitted_by_organization}</span>}
+              {e.promotion_interest && <Badge variant="outline" className="mt-1">Promo interest</Badge>}
+            </div>}
+            <div className="flex flex-wrap gap-2 pt-1">
+              {e.status === "pending" && <>
+                <Button size="sm" className="h-10" onClick={() => onModerate(e.id, "published")} disabled={busy} aria-label={`Approve ${e.title}`}><Check />Approve</Button>
+                <Button size="sm" variant="outline" className="h-10" onClick={() => onModerate(e.id, "rejected")} disabled={busy} aria-label={`Reject ${e.title}`}><X />Reject</Button>
+              </>}
+              <Button size="sm" variant="outline" className="h-10" onClick={() => onEdit(e)} disabled={busy} aria-label={`Edit ${e.title}`}><Pencil />Edit</Button>
+              <Button size="sm" variant="ghost" className="h-10 text-destructive" onClick={() => setPendingDelete(e)} disabled={busy} aria-label={`Delete ${e.title}`}><Trash2 />Delete</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-md border border-border md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -153,6 +183,7 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, o
                   <span className="block break-words">{e.submitted_by_name ?? "—"}</span>
                   {e.submitted_by_email && <span className="block break-all text-xs text-muted-foreground">{e.submitted_by_email}</span>}
                   {e.submitted_by_organization && <span className="block break-words text-xs text-muted-foreground">{e.submitted_by_organization}</span>}
+                  {e.promotion_interest && <Badge variant="outline" className="mt-1">Promo interest</Badge>}
                 </TableCell>
                 <TableCell>
                   <Badge variant={statusVariant(e.status)}>{statusLabel(e.status)}</Badge>

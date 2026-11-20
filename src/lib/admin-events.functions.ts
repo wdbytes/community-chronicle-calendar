@@ -31,7 +31,7 @@ export const listAdminEvents = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("events")
-      .select(`${EVENT_SELECT}, submitted_by_name, submitted_by_email, submitted_by_organization`)
+      .select(`${EVENT_SELECT}, submitted_by_name, submitted_by_email, submitted_by_organization, promotion_interest`)
       .order("starts_at", { ascending: false });
     if (error) throw new Error(error.message);
     return (data ?? []) as unknown as AdminEvent[];

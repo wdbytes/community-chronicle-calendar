@@ -6,7 +6,7 @@ const input = {
   starts_at: "2026-11-20T15:00:00Z", ends_at: null, all_day: false,
   location_name: "Library", organizer: "Library team", description: "A community workshop.",
   website_url: null, registration_url: null, submitted_by_name: "Test Resident",
-  submitted_by_email: "resident@example.com", submitted_by_organization: null, company_website: "",
+  submitted_by_email: "resident@example.com", submitted_by_organization: null, promotion_interest: false, company_website: "",
 };
 
 describe("public event intake", () => {

@@ -32,4 +32,5 @@ export type AdminEvent = CalendarEvent & {
   submitted_by_name?: string | null;
   submitted_by_email?: string | null;
   submitted_by_organization?: string | null;
+  promotion_interest?: boolean;
 };

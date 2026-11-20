@@ -8,7 +8,7 @@ import { Building2, Clock, ExternalLink, MapPin } from "lucide-react";
 export function EventDetailDialog({ event, onClose }: { event: CalendarEvent | null; onClose: () => void }) {
   return (
     <Dialog open={!!event} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[90dvh] w-[calc(100vw-1.5rem)] max-w-lg overflow-y-auto p-5 sm:p-6">
         {event && (
           <>
             <DialogHeader>
@@ -19,7 +19,7 @@ export function EventDetailDialog({ event, onClose }: { event: CalendarEvent | n
                   {event.category.name}
                 </span>
               )}
-              <DialogTitle className="font-display text-2xl leading-tight">{event.title}</DialogTitle>
+              <DialogTitle className="break-words pr-6 font-display text-xl leading-tight sm:text-2xl">{event.title}</DialogTitle>
               <DialogDescription className="sr-only">Event details</DialogDescription>
             </DialogHeader>
             <dl className="space-y-3 text-sm">
@@ -40,12 +40,12 @@ export function EventDetailDialog({ event, onClose }: { event: CalendarEvent | n
             </dl>
             {event.description && <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">{event.description}</p>}
             {(event.registration_url || event.website_url) && (
-              <div className="flex flex-wrap gap-2 pt-2">
+              <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:flex-wrap">
                 {event.registration_url && (
-                  <Button asChild><a href={event.registration_url} target="_blank" rel="noreferrer">Register <ExternalLink /></a></Button>
+                  <Button asChild className="h-11 sm:h-9"><a href={event.registration_url} target="_blank" rel="noreferrer">Register <ExternalLink /></a></Button>
                 )}
                 {event.website_url && (
-                  <Button asChild variant="outline"><a href={event.website_url} target="_blank" rel="noreferrer">Website <ExternalLink /></a></Button>
+                  <Button asChild variant="outline" className="h-11 sm:h-9"><a href={event.website_url} target="_blank" rel="noreferrer">Website <ExternalLink /></a></Button>
                 )}
               </div>
             )}

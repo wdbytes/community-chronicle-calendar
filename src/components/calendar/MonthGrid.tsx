@@ -62,11 +62,14 @@ export function MonthGrid({
                 </span>
               </div>
               {/* Mobile: dots only */}
-              <div className="flex flex-wrap gap-1 px-1 sm:hidden">
-                {events.map((e) => (
+              <div className="flex flex-col gap-1 sm:hidden">
+                {events.slice(0, 2).map((e) => (
                   <button key={e.id} type="button" onClick={() => onSelect(e)} aria-label={e.title}
-                    className="h-2 w-2 rounded-full" style={{ backgroundColor: eventColor(e) }} />
+                    className="flex min-h-6 w-full items-center justify-center rounded" style={{ backgroundColor: `color-mix(in oklab, ${eventColor(e)} 22%, transparent)` }}>
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: eventColor(e) }} />
+                  </button>
                 ))}
+                {events.length > 2 && <button type="button" onClick={() => onSelect(events[2]!)} aria-label={`${events.length - 2} more events`} className="min-h-6 text-[11px] font-medium text-primary">+{events.length - 2}</button>}
               </div>
               <div className="hidden space-y-0.5 sm:block">
                 {visible.map((e) => <EventChip key={e.id} event={e} onSelect={onSelect} />)}

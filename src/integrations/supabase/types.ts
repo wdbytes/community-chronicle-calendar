@@ -58,6 +58,7 @@ export type Database = {
           id: string
           location_name: string | null
           organizer: string | null
+          promotion_interest: boolean
           registration_url: string | null
           starts_at: string
           status: Database["public"]["Enums"]["event_status"]
@@ -78,6 +79,7 @@ export type Database = {
           id?: string
           location_name?: string | null
           organizer?: string | null
+          promotion_interest?: boolean
           registration_url?: string | null
           starts_at: string
           status?: Database["public"]["Enums"]["event_status"]
@@ -98,6 +100,7 @@ export type Database = {
           id?: string
           location_name?: string | null
           organizer?: string | null
+          promotion_interest?: boolean
           registration_url?: string | null
           starts_at?: string
           status?: Database["public"]["Enums"]["event_status"]

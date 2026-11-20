@@ -67,6 +67,7 @@ function AdminLogin() {
       <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} /></div>
       <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} /></div>
       <Button type="submit" className="w-full" disabled={busy}><LogIn />{busy ? "Signing in…" : "Sign in"}</Button>
+      <Link to="/admin/reset-password" className="block text-sm text-primary underline-offset-2 hover:underline">Forgot password?</Link>
     </form>}
     {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
     <Button variant="link" className="mt-6 px-0" asChild><Link to="/">Back to public calendar</Link></Button>

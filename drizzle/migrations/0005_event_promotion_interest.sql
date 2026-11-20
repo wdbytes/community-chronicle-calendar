@@ -1,0 +1,1 @@
+ALTER TABLE public.events ADD COLUMN promotion_interest boolean NOT NULL DEFAULT false;

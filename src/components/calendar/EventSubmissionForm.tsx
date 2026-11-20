@@ -17,6 +17,7 @@ export function EventSubmissionForm({ categories }: { categories: Category[] }) 
   const send = useServerFn(submitPublicEvent);
   const [allDay, setAllDay] = useState(false);
   const [category, setCategory] = useState("");
+  const [promo, setPromo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [complete, setComplete] = useState(false);
   const [error, setError] = useState("");
@@ -36,7 +37,7 @@ export function EventSubmissionForm({ categories }: { categories: Category[] }) 
         location_name: text("location_name"), organizer: text("organizer"), description: text("description"),
         website_url: optional("website_url"), registration_url: optional("registration_url"),
         submitted_by_name: text("submitted_by_name"), submitted_by_email: text("submitted_by_email"),
-        submitted_by_organization: optional("submitted_by_organization"), company_website: text("company_website"),
+        submitted_by_organization: optional("submitted_by_organization"), company_website: text("company_website"), promotion_interest: promo,
       });
       setBusy(true);
       await send({ data: input });
@@ -87,9 +88,10 @@ export function EventSubmissionForm({ categories }: { categories: Category[] }) 
         <div className="space-y-2"><Label htmlFor="sub-email">Submitter email</Label><Input id="sub-email" name="submitted_by_email" type="email" autoComplete="email" required maxLength={255} /></div>
       </div>
       <div className="space-y-2"><Label htmlFor="sub-organization">Submitter organization (optional)</Label><Input id="sub-organization" name="submitted_by_organization" autoComplete="organization" maxLength={200} /></div>
+      <div className="flex items-start gap-3"><Checkbox id="sub-promo" className="mt-0.5" checked={promo} onCheckedChange={(v) => setPromo(v === true)} /><Label htmlFor="sub-promo" className="font-normal leading-snug">I’m interested in learning about paid promotional options to give my event greater visibility on the calendar.</Label></div>
     </fieldset>
     <div hidden aria-hidden="true"><Label htmlFor="sub-company">Company website</Label><Input id="sub-company" name="company_website" tabIndex={-1} autoComplete="off" maxLength={200} /></div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    <div className="flex flex-wrap gap-3"><Button type="submit" disabled={busy || categories.length === 0}>{busy ? <Loader2 className="animate-spin" /> : <Send />}{busy ? "Submitting…" : "Submit event"}</Button><Button variant="outline" asChild><Link to="/">Cancel</Link></Button></div>
+    <div className="flex flex-col gap-3 sm:flex-row"><Button type="submit" className="h-11 sm:h-9" disabled={busy || categories.length === 0}>{busy ? <Loader2 className="animate-spin" /> : <Send />}{busy ? "Submitting…" : "Submit event"}</Button><Button variant="outline" className="h-11 sm:h-9" asChild><Link to="/">Cancel</Link></Button></div>
   </form>;
 }

@@ -18,6 +18,7 @@ export const publicSubmissionSchema = z.object({
   submitted_by_name: z.string().trim().min(1, "Your name is required.").max(100),
   submitted_by_email: z.string().trim().email("Enter a valid email address.").max(255),
   submitted_by_organization: optionalText(200),
+  promotion_interest: z.boolean(),
   company_website: z.string().max(200),
 }).strict().refine((event) => !event.ends_at || Date.parse(event.ends_at) >= Date.parse(event.starts_at), {
   message: "End must be after the start.", path: ["ends_at"],
