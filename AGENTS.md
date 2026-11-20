@@ -42,3 +42,5 @@ use the editor.
 - Public intake uses a strict shared schema and honeypot, then a narrowly scoped privileged insert with forced pending status; anonymous database writes remain forbidden.
 - Submitter columns have no anonymous or authenticated SELECT grants; only the requireAdmin-protected list uses privileged reads so direct public queries cannot disclose contacts of published events.
 - Quick moderation updates only existing pending rows and invalidates both administrative and public event caches to prevent duplicate publication and stale views.
+- Password recovery uses a dedicated /admin/reset-password page that requests the email link and, in recovery mode, sets the new password then signs out to the login page.
+- Promotion interest is a private submitter field like contact columns: never granted to public roles.
