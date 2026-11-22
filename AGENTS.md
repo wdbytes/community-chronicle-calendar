@@ -45,3 +45,4 @@ use the editor.
 - Password recovery uses a dedicated /admin/reset-password page that requests the email link and, in recovery mode, sets the new password then signs out to the login page.
 - Promotion interest is a private submitter field like contact columns: never granted to public roles.
 - Shared brand typography and palette live in global semantic tokens; public headers import the CDN logo pointer so original artwork stays unchanged.
+- Admin detail dialogs use the existing protected event list by ID; this keeps private details current without extra requests or public exposure.

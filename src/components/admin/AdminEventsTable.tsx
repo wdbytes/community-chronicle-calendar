@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, X, Pencil, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, X, Eye, Pencil, Search, Trash2 } from "lucide-react";
+import { AdminEventDetailDialog } from "./AdminEventDetailDialog";
 import type { AdminEvent, Category, EventStatus } from "@/lib/calendar-types";
 import { dayKeyInTz, formatDayLong, formatTimeRange } from "@/lib/calendar-dates";
 import { STATUS_OPTIONS, statusLabel } from "@/lib/admin-event-form";
@@ -61,6 +62,8 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, o
     );
   };
   const [pendingDelete, setPendingDelete] = useState<AdminEvent | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detailEvent = events.find((event) => event.id === detailId) ?? null;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -127,6 +130,7 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, o
               {e.promotion_interest && <Badge variant="outline" className="mt-1">Promo interest</Badge>}
             </div>}
             <div className="flex flex-wrap gap-2 pt-1">
+              <Button size="sm" variant="outline" className="h-10" onClick={() => setDetailId(e.id)} aria-label={`View details for ${e.title}`}><Eye />Details</Button>
               {e.status === "pending" && <>
                 <Button size="sm" className="h-10" onClick={() => onModerate(e.id, "published")} disabled={busy} aria-label={`Approve ${e.title}`}><Check />Approve</Button>
                 <Button size="sm" variant="outline" className="h-10" onClick={() => onModerate(e.id, "rejected")} disabled={busy} aria-label={`Reject ${e.title}`}><X />Reject</Button>
@@ -190,6 +194,7 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, o
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
+                    <Button variant="ghost" size="icon" title="View event details" aria-label={`View details for ${e.title}`} onClick={() => setDetailId(e.id)}><Eye className="size-4" /></Button>
                     {e.status === "pending" && <>
                       <Button variant="outline" size="icon" title="Approve event" aria-label={`Approve ${e.title}`} onClick={() => onModerate(e.id, "published")} disabled={busy}><Check className="size-4 text-primary" /></Button>
                       <Button variant="outline" size="icon" title="Reject event" aria-label={`Reject ${e.title}`} onClick={() => onModerate(e.id, "rejected")} disabled={busy}><X className="size-4 text-destructive" /></Button>
@@ -231,6 +236,7 @@ export function AdminEventsTable({ events, categories, busy, onEdit, onDelete, o
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <AdminEventDetailDialog event={detailEvent} onClose={() => setDetailId(null)} />
     </div>
   );
 }
