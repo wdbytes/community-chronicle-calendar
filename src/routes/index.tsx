@@ -13,6 +13,7 @@ import { AgendaList } from "@/components/calendar/AgendaList";
 import { EventDetailDialog } from "@/components/calendar/EventDetailDialog";
 import { CategoryLegend } from "@/components/calendar/CategoryLegend";
 import { filterEvents } from "@/lib/calendar-filters";
+import vocLogo from "@/assets/voc-logo.png.asset.json";
 
 const searchSchema = z.object({
   month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
@@ -92,9 +93,12 @@ function CalendarPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 py-6 sm:px-6">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Community Calendar</p>
-            <h1 className="mt-1 font-display text-3xl text-foreground sm:text-4xl">What's happening around town</h1>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <img src={vocLogo.url} alt="The Voice of Orange County" width={720} height={469} className="h-9 w-auto shrink-0 object-contain sm:h-12" />
+            <div className="min-w-0">
+              <p className="font-display text-xs font-semibold text-brand-highlight uppercase">Community Calendar</p>
+              <h1 className="mt-1 font-display text-3xl font-medium text-foreground sm:text-4xl">What's happening around town</h1>
+            </div>
           </div>
           <Button asChild><Link to="/submit"><Plus />Submit an Event</Link></Button>
         </div>

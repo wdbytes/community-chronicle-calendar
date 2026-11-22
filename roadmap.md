@@ -1,3 +1,4 @@
+- [x] Apply Pass 2B logo, typography, and restrained brand colors; verify mobile and desktop without publishing.
 - [x] Add shared category filtering and Select All / Clear All controls.
 - [x] Add toolbar date picker, selected-day indication, and agenda navigation.
 - [x] Verify both views and mobile controls without changing stored events.
